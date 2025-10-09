@@ -74,5 +74,6 @@ jobs:
       with:
         solution-folder: ${{ github.event.inputs.solution_folder}}/${{ github.event.inputs.solution_name }}
         solution-target-folder: ${{ github.event.inputs.solution_target_folder}}/${{ github.event.inputs.solution_name }}
-        repo-token: ${{ secrets.PowerPlatformWorkflowPAT }}
+        repo-token: ${{ secrets.POWERPLATFORMSPN }}
+        create-pull-request: true      
         allow-empty-commit: true
