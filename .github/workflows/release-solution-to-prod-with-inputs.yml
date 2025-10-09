@@ -37,7 +37,7 @@ on:
         description: 'Production environment url.'
         type: string
         required: true
-        default: 'https://org661726de.crm8.dynamics.com/'
+        default: 'https://orgc414fc18.crm8.dynamics.com/'
       CLIENT_ID: 
         description: 'The client id'
         type: string
