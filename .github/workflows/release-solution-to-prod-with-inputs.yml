@@ -38,20 +38,6 @@ on:
         type: string
         required: true
         default: 'https://orgc414fc18.crm8.dynamics.com/'
-      CLIENT_ID: 
-        description: 'The client id'
-        type: string
-        required: true
-        default: ${{ secrets.CLIENT_ID }}
-      TENANT_ID: 
-        description: 'The tenant id'
-        type: string
-        required: true
-        default: ${{ secrets.TENANT_ID  }}
-    secrets:
-      envSecret:
-        description: 'The secret value for authentication using SPN'
-        required: true
 
 jobs:
   convert-to-managed:
@@ -76,9 +62,9 @@ jobs:
       uses: microsoft/powerplatform-actions/import-solution@v0
       with:
         environment-url: ${{inputs.BUILD_ENVIRONMENT_URL}}
-        app-id: ${{inputs.CLIENT_ID}}
-        client-secret: ${{ secrets.envSecret }}
-        tenant-id: ${{inputs.TENANT_ID}}
+        app-id: ${{secrets.CLIENT_ID}}
+        client-secret: ${{ secrets.PowerPlatformSPN  }}
+        tenant-id: ${{secrets.TENANT_ID}}
         solution-file: ${{ inputs.solution_outbound_folder}}/${{ inputs.solution_name }}.zip
         force-overwrite: true
         publish-changes: true
