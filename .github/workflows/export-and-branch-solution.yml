@@ -1,7 +1,10 @@
 name: export-and-branch-solution
 # Export solution from DEV environment
 #  unpack it and prepare, commit and push a git branch with the changes
-
+permissions:
+  contents: write
+  pull-requests: write
+  
 on:
   workflow_dispatch:
     inputs:
@@ -28,8 +31,6 @@ env:
   ENVIRONMENT_URL: ${{ secrets.ENVIRONMENT_URL }}
   CLIENT_ID: ${{ secrets.CLIENT_ID }}
   TENANT_ID: ${{ secrets.TENANT_ID }}
-permissions:
-  contents: write
 jobs:
   export-from-dev:
     runs-on: windows-latest
