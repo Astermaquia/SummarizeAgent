@@ -1,0 +1,11 @@
+<botcomponent schemaname="cr0af_omsAgent.gpt.default">
+  <componenttype>15</componenttype>
+  <description>Answers questions related to OMS by referring to OMS document</description>
+  <iscustomizable>0</iscustomizable>
+  <name>OMS Agent</name>
+  <parentbotid>
+    <schemaname>cr0af_omsAgent</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>
