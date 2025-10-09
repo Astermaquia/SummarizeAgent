@@ -84,3 +84,21 @@ jobs:
         allow-empty-commit: true
         overwrite: true  
 
+    - name: Create Pull Request
+      uses: peter-evans/create-pull-request@v6
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        commit-message: "Automated export of Power Platform solution ${{ github.event.inputs.solution_name }}"
+        branch: OMS-automation/${{ github.event.inputs.solution_name }}-${{ github.run_number }}
+        title: "Power Platform Solution Export - ${{ github.event.inputs.solution_name }}"
+        body: |
+          This pull request includes the latest exported version of the Power Platform solution **${{ github.event.inputs.solution_name }}**.
+          
+          - Exported automatically by the Power Platform CI/CD pipeline.
+          - Environment: `${{ env.ENVIRONMENT_URL }}`
+          - Run ID: `${{ github.run_id }}`
+        base: main
+        labels: |
+          automation
+          power-platform
+        draft: false
