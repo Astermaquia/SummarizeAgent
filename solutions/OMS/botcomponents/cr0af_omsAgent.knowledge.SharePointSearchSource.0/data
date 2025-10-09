@@ -1,0 +1,4 @@
+kind: KnowledgeSourceConfiguration
+source:
+  kind: SharePointSearchSource
+  site: https://astercopilot.sharepoint.com/sites/CopilotTesting/Shared%20Documents/OMS/OMS_MainDocument.pdf
