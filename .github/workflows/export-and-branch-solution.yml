@@ -25,9 +25,9 @@ on:
        default: solutions/
 env:
 #edit your values here
-  ENVIRONMENT_URL: 'https://orgab95b1fc.crm8.dynamics.com/'
-  CLIENT_ID: '8a7dfb90-531e-4e48-b7a6-ea89049a5ebd'
-  TENANT_ID: 'f55bca7d-52f5-4879-a453-6ea735b7d15e'
+  ENVIRONMENT_URL: ${{ secrets.ENVIRONMENT_URL }}
+  CLIENT_ID: ${{ secrets.CLIENT_ID }}
+  TENANT_ID: ${{ secrets.TENANT_ID }}
 permissions:
   contents: write
 jobs:
@@ -73,5 +73,7 @@ jobs:
       uses: microsoft/powerplatform-actions/branch-solution@v0
       with:
         solution-folder: ${{ github.event.inputs.solution_folder}}/${{ github.event.inputs.solution_name }}
-        solution-target-folder: ${{ github.event.inputs.solution_target_folder}}/${{ github.event.inputs.solution_name }}      
+        solution-target-folder: ${{ github.event.inputs.solution_target_folder}}/${{ github.event.inputs.solution_name }}    
+        repo-token: ${{ secrets.PowerPlatformWorkflowPAT }}
         allow-empty-commit: true
+
