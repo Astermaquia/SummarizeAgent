@@ -1,0 +1,100 @@
+name: export-and-branch-solution
+# Exports a solution from DEV, unpacks it, commits changes, and raises a PR
+
+permissions:
+  contents: write
+  pull-requests: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      solution_name:
+        description: 'Name of the Power Platform solution to work on'
+        required: true
+        default: OMS
+      solution_exported_folder:
+        description: 'Temporary folder for the exported solution ZIP'
+        required: true
+        default: out/exported/
+      solution_folder:
+        description: 'Folder where the solution will be unpacked before commit'
+        required: true
+        default: out/solutions/
+      solution_target_folder: 
+        description: 'Destination folder to commit unpacked solution files'
+        required: true
+        default: solutions/
+
+env:
+  ENVIRONMENT_URL: ${{ secrets.ENVIRONMENT_URL }}
+  CLIENT_ID: ${{ secrets.CLIENT_ID }}
+  TENANT_ID: ${{ secrets.TENANT_ID }}
+
+jobs:
+  export-from-dev:
+    runs-on: windows-latest
+    env:
+      RUNNER_DEBUG: 1
+
+    steps:
+    - name: Install Power Platform Tools
+      uses: microsoft/powerplatform-actions/actions-install@v1
+      with:
+        pac-version-override: '1.31.6'
+
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+      with:
+        lfs: true
+        fetch-depth: 0
+
+    - name: Verify Power Platform connection
+      uses: microsoft/powerplatform-actions/who-am-i@v1
+      with:
+        environment-url: ${{ env.ENVIRONMENT_URL }}
+        app-id: ${{ env.CLIENT_ID }}
+        client-secret: ${{ secrets.PowerPlatformSPN }}
+        tenant-id: ${{ env.TENANT_ID }}
+
+    - name: Export solution (unmanaged)
+      uses: microsoft/powerplatform-actions/export-solution@v0
+      with:
+        environment-url: ${{ env.ENVIRONMENT_URL }}
+        app-id: ${{ env.CLIENT_ID }}
+        client-secret: ${{ secrets.PowerPlatformSPN }}
+        tenant-id: ${{ env.TENANT_ID }}
+        solution-name: ${{ github.event.inputs.solution_name }}
+        solution-output-file: ${{ github.event.inputs.solution_exported_folder }}/${{ github.event.inputs.solution_name }}.zip
+        managed: false
+
+    - name: Unpack solution
+      uses: microsoft/powerplatform-actions/unpack-solution@v0
+      with:
+        solution-file: ${{ github.event.inputs.solution_exported_folder }}/${{ github.event.inputs.solution_name }}.zip
+        solution-folder: ${{ github.event.inputs.solution_folder }}/${{ github.event.inputs.solution_name }}
+        overwrite-files: true
+
+    - name: Create solution branch
+      uses: microsoft/powerplatform-actions/branch-solution@v0
+      with:
+        solution-folder: ${{ github.event.inputs.solution_folder }}/${{ github.event.inputs.solution_name }}
+        solution-target-folder: ${{ github.event.inputs.solution_target_folder }}/${{ github.event.inputs.solution_name }}
+        repo-token: ${{ secrets.GITHUB_TOKEN }}
+        allow-empty-commit: true
+        overwrite: true
+
+    - name: Create Pull Request
+      uses: peter-evans/create-pull-request@v6
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        commit-message: "Automated export of Power Platform solution ${{ github.event.inputs.solution_name }}"
+        branch: OMS-automation/${{ github.event.inputs.solution_name }}-${{ github.run_number }}
+        title: "Power Platform Solution Export - ${{ github.event.inputs.solution_name }}"
+        body: |
+          This PR includes the latest exported version of **${{ github.event.inputs.solution_name }}**.
+          - Environment: `${{ env.ENVIRONMENT_URL }}`
+          - Run ID: `${{ github.run_id }}`
+        base: main
+        labels: |
+          automation
+          power-platform
