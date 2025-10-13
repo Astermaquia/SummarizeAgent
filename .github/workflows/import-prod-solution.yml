@@ -53,7 +53,7 @@ jobs:
     - name: Export solution (managed)
       uses: microsoft/powerplatform-actions/export-solution@v0
       with:
-        environment-url: ${{ secrets.BUILD_ENVIRONMENT_URL }}
+        environment-url: 'https://orgab95b1fc.crm8.dynamics.com/'
         app-id: ${{ secrets.CLIENT_ID }}
         client-secret: ${{ secrets.PowerPlatformSPN }}
         tenant-id: ${{ secrets.TENANT_ID }}
@@ -83,7 +83,7 @@ jobs:
     - name: Import solution to PROD
       uses: microsoft/powerplatform-actions/import-solution@v0
       with:
-        environment-url: ${{ secrets.PRODUCTION_ENVIRONMENT_URL }}
+        environment-url: 'https://orgc414fc18.crm8.dynamics.com/'
         app-id: ${{ secrets.CLIENT_ID }}
         client-secret: ${{ secrets.PowerPlatformSPN }}
         tenant-id: ${{ secrets.TENANT_ID }}
