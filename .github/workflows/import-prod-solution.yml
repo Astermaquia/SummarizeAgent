@@ -25,7 +25,7 @@ jobs:
     - name: Export solution (unmanaged)
       uses: microsoft/powerplatform-actions/export-solution@v0
       with:
-        environment-url: ${{ secrets.BUILD_ENVIRONMENT_URL }}
+        environment-url: 'https://orgab95b1fc.crm8.dynamics.com'
         app-id: ${{ secrets.CLIENT_ID }}
         client-secret: ${{ secrets.PowerPlatformSPN }}
         tenant-id: ${{ secrets.TENANT_ID }}
