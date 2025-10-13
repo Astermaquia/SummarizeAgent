@@ -48,6 +48,12 @@ jobs:
         lfs: true
         fetch-depth: 0
 
+    - name: Generate timestamp
+      id: timestamp
+      run: |
+        $ts = Get-Date -Format "yyyyMMdd-HHmmss"
+        echo "timestamp=$ts" >> $env:GITHUB_OUTPUT
+
     - name: Verify Power Platform connection
       uses: microsoft/powerplatform-actions/who-am-i@v1
       with:
@@ -64,13 +70,14 @@ jobs:
         client-secret: ${{ secrets.PowerPlatformSPN }}
         tenant-id: ${{ env.TENANT_ID }}
         solution-name: ${{ github.event.inputs.solution_name }}
-        solution-output-file: ${{ github.event.inputs.solution_exported_folder }}/${{ github.event.inputs.solution_name }}.zip
+        solution-output-file: ${{ github.event.inputs.solution_exported_folder }}/${{ github.event.inputs.solution_name }}_${{ steps.timestamp.outputs.timestamp }}.zip
+
         managed: false
 
     - name: Unpack solution
       uses: microsoft/powerplatform-actions/unpack-solution@v0
       with:
-        solution-file: ${{ github.event.inputs.solution_exported_folder }}/${{ github.event.inputs.solution_name }}.zip
+        solution-file: ${{ github.event.inputs.solution_exported_folder }}/${{ github.event.inputs.solution_name }}_${{ steps.timestamp.outputs.timestamp }}.zip
         solution-folder: ${{ github.event.inputs.solution_folder }}/${{ github.event.inputs.solution_name }}
         overwrite-files: true
 
@@ -83,18 +90,4 @@ jobs:
         allow-empty-commit: true
         overwrite: true
 
-    - name: Create Pull Request
-      uses: peter-evans/create-pull-request@v6
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        commit-message: "Automated export of Power Platform solution ${{ github.event.inputs.solution_name }}"
-        branch: OMS-automation/${{ github.event.inputs.solution_name }}-${{ github.run_number }}
-        title: "Power Platform Solution Export - ${{ github.event.inputs.solution_name }}"
-        body: |
-          This PR includes the latest exported version of **${{ github.event.inputs.solution_name }}**.
-          - Environment: `${{ env.ENVIRONMENT_URL }}`
-          - Run ID: `${{ github.run_id }}`
-        base: main
-        labels: |
-          automation
-          power-platform
+  
