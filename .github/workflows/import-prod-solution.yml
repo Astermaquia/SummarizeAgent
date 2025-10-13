@@ -1,0 +1,92 @@
+name: release-solution-to-prod-reusable
+# Converts an unmanaged solution to managed and deploys it to PROD
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  convert-to-managed:
+    runs-on: windows-latest
+    env:
+      RUNNER_DEBUG: 1
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        lfs: true
+
+    - name: Install Power Platform Tools
+      uses: microsoft/powerplatform-actions/actions-install@v1
+      with:
+        pac-version-override: '1.31.6'
+
+    # Step 1: Export unmanaged solution from Build environment
+    - name: Export solution (unmanaged)
+      uses: microsoft/powerplatform-actions/export-solution@v0
+      with:
+        environment-url: ${{ secrets.BUILD_ENVIRONMENT_URL }}
+        app-id: ${{ secrets.CLIENT_ID }}
+        client-secret: ${{ secrets.PowerPlatformSPN }}
+        tenant-id: ${{ secrets.TENANT_ID }}
+        solution-name: OMS
+        managed: false
+        solution-output-file: out/unmanaged/OMS.zip
+
+    # Step 2: Unpack it so Customizations.xml exists
+    - name: Unpack solution
+      uses: microsoft/powerplatform-actions/unpack-solution@v0
+      with:
+        solution-file: out/unmanaged/OMS.zip
+        solution-folder: out/solutions/OMS
+        overwrite-files: true
+
+    # Step 3: Pack it again as unmanaged ZIP (verifies structure)
+    - name: Pack solution
+      uses: microsoft/powerplatform-actions/pack-solution@v0
+      with:
+        solution-folder: out/solutions/OMS
+        solution-file: out/outbound/OMS.zip
+        solution-type: Unmanaged
+
+    # Step 4: Export managed solution
+    - name: Export solution (managed)
+      uses: microsoft/powerplatform-actions/export-solution@v0
+      with:
+        environment-url: ${{ secrets.BUILD_ENVIRONMENT_URL }}
+        app-id: ${{ secrets.CLIENT_ID }}
+        client-secret: ${{ secrets.PowerPlatformSPN }}
+        tenant-id: ${{ secrets.TENANT_ID }}
+        solution-name: OMS
+        managed: true
+        solution-output-file: out/ship/OMS_managed.zip
+
+    # Step 5: Upload artifact
+    - name: Upload managed solution
+      uses: actions/upload-artifact@v4
+      with:
+        name: managedSolutions
+        path: out/ship/OMS_managed.zip
+
+  release-to-prod:
+    needs: [convert-to-managed]
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Download managed artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: managedSolutions
+        path: out/release/
+
+    - name: Import solution to PROD
+      uses: microsoft/powerplatform-actions/import-solution@v0
+      with:
+        environment-url: ${{ secrets.PRODUCTION_ENVIRONMENT_URL }}
+        app-id: ${{ secrets.CLIENT_ID }}
+        client-secret: ${{ secrets.PowerPlatformSPN }}
+        tenant-id: ${{ secrets.TENANT_ID }}
+        solution-file: out/release/OMS_managed.zip
+        force-overwrite: true
+        publish-changes: true
